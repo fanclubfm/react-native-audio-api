@@ -99,14 +99,16 @@ JSI_HOST_FUNCTION_IMPL(AudioBufferQueueSourceNodeHostObject, enqueueBuffer) {
     stretchHasBeenInit_ = true;
   }
 
+  // Pack swapBuffer + channelCount into a single int (negative sentinel = no swap)
+  // so the lambda below fits within FatFunction's 64-byte SBO.
+  const int channelCountIfSwap = swapBuffer ? channelCount_ : -1;
   auto event = [audioBufferQueueSourceNode,
                 copiedBuffer,
                 bufferId = bufferId_,
                 tailBuffer,
-                swapBuffer,
-                channelCount = channelCount_](BaseAudioContext &) {
-    if (swapBuffer) {
-      audioBufferQueueSourceNode->setChannelCount(static_cast<int>(channelCount));
+                channelCountIfSwap](BaseAudioContext &) {
+    if (channelCountIfSwap >= 0) {
+      audioBufferQueueSourceNode->setChannelCount(channelCountIfSwap);
     }
     audioBufferQueueSourceNode->enqueueBuffer(copiedBuffer, bufferId, tailBuffer);
   };
