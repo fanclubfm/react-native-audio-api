@@ -2,6 +2,8 @@
 #include <audioapi/core/utils/AudioFileWriter.h>
 #include <audioapi/core/utils/AudioRecorderCallback.h>
 
+#include <string>
+
 namespace audioapi {
 
 /// @brief Sets the error callback to be invoked when an error occurs during recording.
@@ -49,6 +51,18 @@ double AudioRecorder::getCurrentDuration() const {
   }
 
   return duration;
+}
+
+/// @brief Returns the path of the file currently being written to, or "" if no file is open.
+/// @returns Absolute filesystem path, or empty string.
+std::string AudioRecorder::getFilePath() const {
+  std::scoped_lock lock(fileWriterMutex_);
+
+  if (usesFileOutput() && fileWriter_ != nullptr) {
+    return fileWriter_->getFilePath();
+  }
+
+  return "";
 }
 
 bool AudioRecorder::usesCallback() const {

@@ -198,6 +198,28 @@ export default class AudioRecorder {
     return this.recorder.getCurrentDuration();
   }
 
+  /**
+   * Returns the absolute filesystem path of the file currently being written
+   * to, or null if no file is currently open.
+   *
+   * Use this immediately after `enableFileOutput()` (when the recorder is
+   * already started) or after `start()` to capture the path so it can be
+   * assigned to a DAW track right away, without waiting for `stop()`. The path
+   * is returned as a `file://` URI matching the format produced by `stop()`.
+   *
+   * With file rotation (`rotateIntervalBytes > 0`), returns the **current**
+   * segment's path. Call `stop()` for the full list of all rotated segments.
+   *
+   * Returns null when:
+   *
+   * - File output has not been enabled, or
+   * - The recorder is idle and no file has been opened yet, or
+   * - `disableFileOutput()` was called and the writer was released.
+   */
+  getFilePath(): string | null {
+    return this.recorder.getFilePath();
+  }
+
   onError(callback: (error: OnRecorderErrorEventType) => void): void {
     if (this.onErrorSubscription) {
       this.recorder.clearOnError();

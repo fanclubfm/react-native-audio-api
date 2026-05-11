@@ -13,6 +13,7 @@
 #include <audioapi/ios/core/IOSAudioRecorder.h>
 #endif
 #include <memory>
+#include <string>
 
 namespace audioapi {
 
@@ -39,7 +40,8 @@ AudioRecorderHostObject::AudioRecorderHostObject(
       JSI_EXPORT_FUNCTION(AudioRecorderHostObject, clearOnAudioReady),
       JSI_EXPORT_FUNCTION(AudioRecorderHostObject, setOnError),
       JSI_EXPORT_FUNCTION(AudioRecorderHostObject, clearOnError),
-      JSI_EXPORT_FUNCTION(AudioRecorderHostObject, getCurrentDuration));
+      JSI_EXPORT_FUNCTION(AudioRecorderHostObject, getCurrentDuration),
+      JSI_EXPORT_FUNCTION(AudioRecorderHostObject, getFilePath));
 }
 
 JSI_HOST_FUNCTION_IMPL(AudioRecorderHostObject, start) {
@@ -194,6 +196,14 @@ JSI_HOST_FUNCTION_IMPL(AudioRecorderHostObject, clearOnError) {
 JSI_HOST_FUNCTION_IMPL(AudioRecorderHostObject, getCurrentDuration) {
   double duration = audioRecorder_->getCurrentDuration();
   return jsi::Value(duration);
+}
+
+JSI_HOST_FUNCTION_IMPL(AudioRecorderHostObject, getFilePath) {
+  std::string path = audioRecorder_->getFilePath();
+  if (path.empty()) {
+    return jsi::Value::null();
+  }
+  return jsi::String::createFromUtf8(runtime, std::string("file://") + path);
 }
 
 } // namespace audioapi

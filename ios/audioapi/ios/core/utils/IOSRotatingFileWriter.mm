@@ -80,6 +80,14 @@ double IOSRotatingFileWriter::getCurrentDuration() const
       fileProperties_->sampleRate;
 }
 
+std::string IOSRotatingFileWriter::getFilePath() const
+{
+  if (currentWriter_ == nullptr) {
+    return "";
+  }
+  return currentWriter_->getFilePath();
+}
+
 OpenFileResult IOSRotatingFileWriter::openInnerWriter()
 {
   auto inner = std::static_pointer_cast<IOSFileWriter>(currentWriter_);

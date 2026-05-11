@@ -53,6 +53,12 @@ class AudioRecorder {
 
   virtual double getCurrentDuration() const;
 
+  // Returns the absolute filesystem path of the file currently being written to,
+  // or an empty string if no file is currently open. With file rotation, returns
+  // the current segment's path. Safe to call from JS thread at any time after
+  // enableFileOutput() + start() (or after enableFileOutput() while already recording).
+  std::string getFilePath() const;
+
   bool usesCallback() const;
   bool usesFileOutput() const;
   bool isConnected() const;
