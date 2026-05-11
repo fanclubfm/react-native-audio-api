@@ -32,6 +32,7 @@ class IOSRotatingFileWriter : public IOSFileWriter, public RotatingFileWriter {
       const std::string &fileNameOverride) override;
   CloseFileResult closeFile() override;
   [[nodiscard]] double getCurrentDuration() const override;
+  std::string getFilePath() const override;
 
   void writeAudioData(AudioDataType data, int numFrames) override;
 
